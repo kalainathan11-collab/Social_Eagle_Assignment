@@ -61,10 +61,16 @@ export default function App() {
     if (editingId !== null) {
       setAssignments((prev) => prev.map((a) => a.id === editingId ? { ...a, ...form } : a));
     } else {
-      const newId = Math.max(0, ...assignments.map((a) => a.id)) + 1;
+      const newId = assignments.reduce((max, a) => Math.max(max, a.id), 0) + 1;
       setAssignments((prev) => [...prev, { id: newId, createdAt: new Date().toISOString().slice(0, 10), ...form }]);
     }
     setShowModal(false);
+  };
+
+  const closeModal = () => {
+    setShowModal(false);
+    setEditingId(null);
+    setForm(emptyForm());
   };
 
   const confirmDelete = () => {
@@ -159,7 +165,7 @@ export default function App() {
 
       {/* Add/Edit Modal */}
       {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+        <div className="modal-overlay" onClick={closeModal}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h2 className="modal-title">{editingId !== null ? 'Edit Assignment' : 'New Assignment'}</h2>
             <div className="form-group">
@@ -195,7 +201,7 @@ export default function App() {
               </div>
             </div>
             <div className="modal-actions">
-              <button className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancel</button>
+              <button className="btn btn-secondary" onClick={closeModal}>Cancel</button>
               <button className="btn btn-primary" onClick={handleSave}>Save</button>
             </div>
           </div>
